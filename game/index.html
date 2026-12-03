@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apex Drift — top-down circuit racer</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; padding: 0; background: #10151c; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #wrap { position: relative; width: 1280px; height: 800px; }
+  canvas { display: block; width: 1280px; height: 800px; background: #3f7a34; }
+  .visually-hidden {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game" width="1280" height="800" aria-label="Apex Drift racing game"></canvas>
+  <p id="status" class="visually-hidden" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
