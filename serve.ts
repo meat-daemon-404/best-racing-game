@@ -23,8 +23,20 @@ const mime = {
 };
 
 const server = createServer((req, res) => {
-  const url = decodeURIComponent(req.url ?? '/').split('?')[0];
-  let path = url === '/' ? '/index.html' : url;
+  let url: URL;
+  let path: string;
+  try {
+    url = new URL(req.url ?? '/', 'http://localhost');
+    path = decodeURIComponent(url.pathname);
+  } catch {
+    res.writeHead(400).end('bad request');
+    return;
+  }
+  // Keep relative module imports under /game/ and preserve ?shot= and ?seed=.
+  if (url.pathname === '/' || url.pathname === '/game') {
+    res.writeHead(302, { location: '/game/' + url.search }).end();
+    return;
+  }
   let file = join(here, path);
   if (!file.startsWith(here) || !existsSync(file)) {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
