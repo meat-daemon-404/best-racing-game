@@ -96,21 +96,28 @@ function cycle(list, current, dir) {
   return list[(i + dir + list.length) % list.length].id;
 }
 
+function previewSelection(carId, trackId) {
+  selection.carId = carId;
+  selection.trackId = trackId;
+  world = createWorld(trackId, carId, 20261203);
+  const car = CARS.find((c) => c.id === carId);
+  const track = TRACKS.find((t) => t.id === trackId);
+  announce(`${car.name} on ${track.name} selected.`);
+}
+
 function titleInput() {
   const click = input.takeClick();
   if (click) {
     for (let i = 0; i < selection.carRects.length; i++) {
       if (inside(click, selection.carRects[i])) {
-        selection.carId = CARS[i].id;
-        world = createWorld(selection.trackId, selection.carId, 20261203);
+        previewSelection(CARS[i].id, selection.trackId);
         audio.ensure();
         return;
       }
     }
     for (let i = 0; i < selection.trackRects.length; i++) {
       if (inside(click, selection.trackRects[i])) {
-        selection.trackId = TRACKS[i].id;
-        world = createWorld(selection.trackId, selection.carId, 20261203);
+        previewSelection(selection.carId, TRACKS[i].id);
         return;
       }
     }
@@ -119,16 +126,12 @@ function titleInput() {
       return;
     }
   }
-  if (input.wasPressed('ArrowLeft', 'a')) {
-    selection.carId = cycle(CARS, selection.carId, -1);
-    world = createWorld(selection.trackId, selection.carId, 20261203);
-  }
-  if (input.wasPressed('ArrowRight', 'd')) {
-    selection.carId = cycle(CARS, selection.carId, 1);
-    world = createWorld(selection.trackId, selection.carId, 20261203);
-  }
-  if (input.wasPressed('ArrowUp', 'w')) selection.trackId = cycle(TRACKS, selection.trackId, -1);
-  if (input.wasPressed('ArrowDown', 's')) selection.trackId = cycle(TRACKS, selection.trackId, 1);
+  let { carId, trackId } = selection;
+  if (input.wasPressed('ArrowLeft', 'a')) carId = cycle(CARS, carId, -1);
+  if (input.wasPressed('ArrowRight', 'd')) carId = cycle(CARS, carId, 1);
+  if (input.wasPressed('ArrowUp', 'w')) trackId = cycle(TRACKS, trackId, -1);
+  if (input.wasPressed('ArrowDown', 's')) trackId = cycle(TRACKS, trackId, 1);
+  if (carId !== selection.carId || trackId !== selection.trackId) previewSelection(carId, trackId);
   if (input.wasPressed(' ', 'Enter')) startRace();
 }
 
